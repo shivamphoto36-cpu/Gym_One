@@ -1,0 +1,800 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gym Bro — Gym Manager</title>
+<style>
+:root{--bg:#0b0e13;--panel:#131923;--panel2:#192231;--line:#273244;--text:#f4f7fb;--muted:#91a0b5;--lime:#c5f36b;--red:#ff6b72;--amber:#ffc76b;--blue:#78b7ff;--radius:18px}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 85% 0%,#1c2b36 0,transparent 32%),var(--bg);color:var(--text);font:15px Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0}
+.app{display:grid;grid-template-columns:245px 1fr;min-height:100vh}
+.side{padding:25px 17px;border-right:1px solid var(--line);background:#0d121a;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 8px 30px}
+.logo{width:42px;height:42px;border-radius:13px;background:var(--lime);color:#10150b;display:grid;place-items:center;font-weight:1000;font-size:20px}
+.brand b{font-size:19px;letter-spacing:.5px}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:3px}
+.navlabel{color:#68778d;font-size:10px;letter-spacing:1.7px;padding:8px 11px}
+.nav{display:flex;flex-direction:column;gap:6px}
+.nav button{background:transparent;color:#9eacc0;text-align:left;padding:12px 13px;border-radius:11px;display:flex;gap:12px;align-items:center}
+.nav button.active,.nav button:hover{background:#1b2635;color:var(--lime)}
+.nav .ico{width:20px;text-align:center;font-size:17px}
+.sidefoot{position:absolute;bottom:22px;left:25px;right:25px;color:#68778d;font-size:11px;line-height:1.6}
+main{padding:30px clamp(18px,4vw,54px);max-width:1600px;width:100%;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px}
+.eyebrow{color:var(--lime);font-size:11px;letter-spacing:2px;font-weight:800}
+.top h1{margin:5px 0 0;font-size:clamp(25px,4vw,34px);letter-spacing:-1px}
+.date{color:var(--muted);font-size:13px}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{background:var(--lime);color:#11170b;padding:11px 15px;border-radius:11px;font-weight:800}
+.btn.secondary{background:#202b3b;color:#eaf0f8;border:1px solid var(--line)}
+.btn.danger{background:#3b2027;color:#ff9ca1}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:22px}
+.stat,.card{background:linear-gradient(145deg,#171f2b,#111720);border:1px solid var(--line);border-radius:var(--radius);padding:19px}
+.stat .label{color:var(--muted);font-size:12px}
+.stat strong{display:block;font-size:29px;margin:10px 0 4px;letter-spacing:-1px}
+.stat small{color:#718096;font-size:11px}
+.stat .symbol{float:right;color:var(--lime);font-size:20px}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:25px 0 13px;gap:12px}
+.sectionhead h2{font-size:18px;margin:0}
+.muted{color:var(--muted)}
+.alerts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.alert{padding:16px;border-radius:15px;background:#151e2a;border:1px solid var(--line);cursor:pointer;transition:.2s}
+.alert:hover{transform:translateY(-2px);border-color:#657b91}
+.alert .count{font-size:25px;font-weight:850;margin:9px 0 3px}
+.alert small{color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px}
+.red{background:var(--red)}
+.amber{background:var(--amber)}
+.blue{background:var(--blue)}
+.lime{background:var(--lime)}
+.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+.card h3{margin:0 0 15px;font-size:15px}
+.shiftrow{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.shiftrow:last-child{border:0}
+.bar{height:7px;background:#263244;border-radius:10px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--lime);border-radius:10px}
+.page{display:none}
+.page.active{display:block}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}
+.field{background:#101722;border:1px solid var(--line);color:var(--text);padding:11px 12px;border-radius:10px;min-width:0}
+.toolbar .field{flex:1;min-width:160px}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:15px;background:#121923}
+table{border-collapse:collapse;width:100%;min-width:720px}
+th,td{text-align:left;padding:14px 15px;border-bottom:1px solid #263142;font-size:13px}
+th{color:#8594a9;font-size:11px;text-transform:uppercase;letter-spacing:.8px;background:#151e2a}
+tr:last-child td{border:0}
+.pill{padding:5px 8px;border-radius:20px;font-size:10px;font-weight:800;background:#253344;color:#b9c9dc}
+.pill.good{background:#1e3528;color:#b9f18b}
+.pill.bad{background:#3b2228;color:#ff9ca1}
+.pill.warn{background:#3a3020;color:#ffd58c}
+.smallbtn{padding:7px 9px;border-radius:8px;background:#253244;color:#eaf1f9;font-size:11px;margin:2px}
+.empty{text-align:center;padding:35px;color:var(--muted)}
+.modalback{display:none;position:fixed;inset:0;background:#000a;z-index:5;align-items:center;justify-content:center;padding:15px}
+.modalback.show{display:flex}
+.modal{width:min(560px,100%);max-height:90vh;overflow:auto;background:#151e2a;border:1px solid #344257;border-radius:20px;padding:23px;box-shadow:0 25px 90px #0009}
+.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
+.modalhead h2{margin:0;font-size:20px}
+.close{background:#273448;color:white;border-radius:9px;padding:7px 11px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.formgroup{display:flex;flex-direction:column;gap:6px}
+.formgroup.full{grid-column:1/-1}
+.formgroup label{font-size:11px;color:var(--muted)}
+.formgroup input,.formgroup select{width:100%}
+.hint{font-size:11px;color:var(--muted);line-height:1.5;margin-top:12px}
+.membertitle{display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;border-radius:11px;background:#2b394b;display:grid;place-items:center;font-weight:800;color:var(--lime)}
+@media(max-width:900px){
+.app{grid-template-columns:1fr}
+.side{height:auto;position:relative;padding:12px 15px;border-right:0;border-bottom:1px solid var(--line)}
+.brand{padding:2px 5px 12px}
+.sidefoot,.navlabel{display:none}
+.nav{flex-direction:row;overflow:auto}
+.nav button{white-space:nowrap;padding:9px 11px}
+.nav button .ico{display:none}
+main{padding:22px 16px}
+.stats{grid-template-columns:repeat(2,1fr)}
+.alerts{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:560px){
+.top{align-items:flex-start;flex-direction:column}
+.grid2{grid-template-columns:1fr}
+.formgrid{grid-template-columns:1fr}
+.formgroup.full{grid-column:auto}
+.stat{padding:15px}
+.stat strong{font-size:25px}
+.actions{width:100%}
+.actions button{flex:1}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+ <div class="brand"><div class="logo">GB</div><div><b>GYM BRO</b><small>GYM MANAGEMENT</small></div></div>
+ <div class="navlabel">WORKSPACE</div>
+ <nav class="nav">
+  <button class="active" data-page="dashboard"><span class="ico">▦</span>Dashboard</button>
+  <button data-page="members"><span class="ico">♟</span>Members</button>
+  <button data-page="attendance"><span class="ico">✓</span>Attendance</button>
+  <button data-page="fees"><span class="ico">₹</span>Fees & Payments</button>
+  <button data-page="alerts"><span class="ico">♧</span>Alerts</button>
+  <button data-page="reports"><span class="ico">▤</span>Reports</button>
+ </nav>
+ <div class="sidefoot">GYM BRO<br>Train hard. Track smart.<br><span id="storageStatus">Data saved on this device</span></div>
+</aside>
+<main>
+<header class="top">
+<div>
+ <div class="eyebrow">GYM CONTROL CENTER</div>
+ <h1 id="pageTitle">Dashboard</h1>
+ <div class="date" id="todayText"></div>
+</div>
+<div class="actions">
+ <button class="btn secondary" onclick="exportBackup()">↧ Backup</button>
+ <button class="btn" onclick="openMember()">＋ Add member</button>
+</div>
+</header>
+
+<section class="page active" id="dashboard">
+ <div class="stats">
+  <div class="stat"><span class="symbol">♟</span><div class="label">Total Members</div><strong id="totalMembers">0</strong><small>All registered members</small></div>
+  <div class="stat"><span class="symbol">✓</span><div class="label">Today's Attendance</div><strong id="todayAttendance">0</strong><small>Unique check-ins today</small></div>
+  <div class="stat"><span class="symbol">₹</span><div class="label">Fees Collected This Month</div><strong id="monthCollection">₹0</strong><small>Payments received this month</small></div>
+  <div class="stat"><span class="symbol">!</span><div class="label">Pending Fees</div><strong id="pendingFees">₹0</strong><small>Unpaid amount remaining</small></div>
+ </div>
+ <div class="sectionhead"><h2>Needs your attention</h2><span class="muted" style="font-size:12px">Tap any alert to see members</span></div>
+ <div class="alerts">
+  <div class="alert" onclick="showAlert('expiring')"><span class="dot amber"></span><span class="muted">Expiring in 7 days</span><div class="count" id="expiringCount">0</div><small>Membership renewals →</small></div>
+  <div class="alert" onclick="showAlert('pending')"><span class="dot red"></span><span class="muted">Fees pending</span><div class="count" id="pendingCount">0</div><small>Members with balance →</small></div>
+  <div class="alert" onclick="showAlert('expired')"><span class="dot red"></span><span class="muted">Membership expired</span><div class="count" id="expiredCount">0</div><small>Renewal required →</small></div>
+  <div class="alert" onclick="showAlert('inactive')"><span class="dot blue"></span><span class="muted">Absent 7+ days</span><div class="count" id="inactiveCount">0</div><small>Check on members →</small></div>
+ </div>
+ <div class="sectionhead"><h2>Shift overview</h2></div>
+ <div class="grid2">
+  <div class="card"><h3>Members by shift</h3>
+   <div class="shiftrow"><div><b>Morning</b><div class="bar" style="width:230px;max-width:60vw"><i id="morningBar" style="width:0%"></i></div></div><strong id="morningCount">0</strong></div>
+   <div class="shiftrow"><div><b>Evening</b><div class="bar" style="width:230px;max-width:60vw"><i id="eveningBar" style="width:0%"></i></div></div><strong id="eveningCount">0</strong></div>
+  </div>
+  <div class="card"><h3>Quick actions</h3><div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn" onclick="go('attendance')">✓ Mark attendance</button><button class="btn secondary" onclick="go('fees')">＋ Record payment</button><button class="btn secondary" onclick="go('members')">View members</button></div><p class="hint">Tip: Use the Attendance page each day. Gym Bro counts each member once per day and tracks monthly visits automatically.</p></div>
+ </div>
+</section>
+
+<section class="page" id="members">
+ <div class="sectionhead"><h2>All members</h2><span class="muted" id="memberTotalLabel"></span></div>
+ <div class="toolbar">
+ <input class="field" id="memberSearch" placeholder="Search name or mobile…" oninput="renderMembers()">
+ <select class="field" id="shiftFilter" onchange="renderMembers()"><option value="">All shifts</option><option>Morning</option><option>Evening</option></select>
+ <select class="field" id="statusFilter" onchange="renderMembers()"><option value="">All membership status</option><option>Active</option><option>Expired</option></select>
+ <button class="btn" onclick="openMember()">＋ Add member</button>
+ </div>
+ <div class="tablewrap"><table><thead><tr><th>Member</th><th>Shift</th><th>Monthly fee</th><th>Expiry</th><th>Attendance</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead><tbody id="membersBody"></tbody></table></div>
+</section>
+
+<section class="page" id="attendance">
+ <div class="sectionhead"><h2>Daily attendance</h2><span class="muted">One check-in per member per day</span></div>
+ <div class="toolbar">
+ <input class="field" type="date" id="attendanceDate" onchange="renderAttendance()">
+ <select class="field" id="attendanceShift" onchange="renderAttendance()"><option value="">All shifts</option><option>Morning</option><option>Evening</option></select>
+ <input class="field" id="attendanceSearch" placeholder="Find member…" oninput="renderAttendance()">
+ </div>
+ <div class="tablewrap"><table><thead><tr><th>Member</th><th>Shift</th><th>This month</th><th>Today's status</th><th>Action</th></tr></thead><tbody id="attendanceBody"></tbody></table></div>
+</section>
+
+<section class="page" id="fees">
+ <div class="sectionhead"><h2>Fees & payments</h2><button class="btn" onclick="openPayment()">＋ Record payment</button></div>
+ <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+ <div class="stat"><div class="label">Collected this month</div><strong id="feesCollected">₹0</strong></div>
+ <div class="stat"><div class="label">Outstanding balance</div><strong id="feesOutstanding">₹0</strong></div>
+ <div class="stat"><div class="label">Members with dues</div><strong id="feesDueCount">0</strong></div>
+ </div>
+ <div class="toolbar">
+ <input class="field" id="feesSearch" placeholder="Search member…" oninput="renderFees()">
+ <select class="field" id="feesFilter" onchange="renderFees()"><option value="">All payments</option><option value="due">Pending balance</option><option value="paid">No pending balance</option></select>
+ </div>
+ <div class="tablewrap"><table><thead><tr><th>Member</th><th>Monthly fee</th><th>Total paid</th><th>Balance</th><th>Last payment</th><th>Action</th></tr></thead><tbody id="feesBody"></tbody></table></div>
+ <div class="sectionhead"><h2>Payment history</h2></div>
+ <div class="tablewrap"><table><thead><tr><th>Date</th><th>Member</th><th>Amount</th><th>Mode</th><th>Note</th></tr></thead><tbody id="paymentsBody"></tbody></table></div>
+</section>
+
+<section class="page" id="alerts">
+ <div class="sectionhead"><h2 id="alertHeading">Membership & attendance alerts</h2><span class="muted">Live from your member records</span></div>
+ <div class="toolbar">
+ <select class="field" id="alertType" onchange="renderAlerts()"><option value="all">All alerts</option><option value="expiring">Expiring soon</option><option value="pending">Fees pending</option><option value="expired">Expired membership</option><option value="inactive">Absent 7+ days</option></select>
+ <input class="field" id="alertSearch" placeholder="Search member…" oninput="renderAlerts()">
+ </div>
+ <div class="tablewrap"><table><thead><tr><th>Member</th><th>Shift</th><th>Alert</th><th>Relevant date</th><th>Balance</th><th>Contact</th></tr></thead><tbody id="alertsBody"></tbody></table></div>
+</section>
+
+<section class="page" id="reports">
+ <div class="sectionhead"><h2>Reports</h2><span class="muted">Export your gym records</span></div>
+ <div class="grid2">
+  <div class="card"><h3>Monthly attendance report</h3><div class="toolbar"><input class="field" type="month" id="reportMonth"></div><button class="btn" onclick="exportAttendance()">Download attendance CSV</button></div>
+  <div class="card"><h3>Payments report</h3><p class="muted" style="font-size:13px">Download payment history with date, member, amount and payment mode.</p><button class="btn" onclick="exportPayments()">Download payments CSV</button></div>
+ </div>
+ <div class="card" style="margin-top:14px">
+ <h3>Data backup & restore</h3>
+ <p class="muted" style="font-size:13px">Your data is saved in this browser on this device. Download a backup regularly. Restore a previous Gym Bro JSON backup here.</p>
+ <div class="toolbar">
+ <button class="btn secondary" onclick="exportBackup()">Download backup</button>
+ <label class="btn secondary" style="display:inline-flex;align-items:center">Restore backup<input type="file" accept="application/json" onchange="restoreBackup(event)" hidden></label>
+ </div>
+ <p class="hint">Important: browser data is not automatically synced between devices. Keep a backup before clearing browser data or changing devices.</p>
+ </div>
+</section>
+</main>
+</div>
+
+<div class="modalback" id="memberModal">
+<div class="modal">
+<div class="modalhead"><h2 id="memberModalTitle">Add new member</h2><button class="close" onclick="closeModal('memberModal')">✕</button></div>
+<form id="memberForm" novalidate>
+<input type="hidden" id="editId">
+<div class="formgrid">
+ <div class="formgroup"><label>Full name *</label><input class="field" id="mName" required placeholder="Member name"></div>
+ <div class="formgroup"><label>Mobile number</label><input class="field" id="mPhone" inputmode="tel" placeholder="10-digit mobile"></div>
+ <div class="formgroup"><label>Shift *</label><select class="field" id="mShift" required><option>Morning</option><option>Evening</option></select></div>
+ <div class="formgroup"><label>Monthly fee (₹) *</label><input class="field" id="mFee" type="number" min="0" step="0.01" placeholder="Enter this member's fee"></div>
+ <div class="formgroup"><label>Joining date *</label><input class="field" id="mJoin" type="date" required></div>
+ <div class="formgroup"><label>Membership duration</label><select class="field" id="mDuration"><option value="1">1 month</option><option value="3">3 months</option><option value="6">6 months</option><option value="12">12 months</option></select></div>
+ <div class="formgroup" id="initialPaymentGroup"><label>Amount received today (₹)</label><input class="field" id="mPaid" type="number" min="0" placeholder="Auto-filled from monthly fee"></div>
+ <div class="formgroup" id="paymentModeGroup"><label>Payment mode</label><select class="field" id="mMode"><option>Cash</option><option>UPI</option><option>Bank transfer</option><option>Other</option></select></div>
+</div>
+<p class="hint" id="memberFormHint">Expiry is calculated from the joining date and selected duration. Enter this member’s monthly fee. Amount received today is auto-filled to match; change it to 0 or a partial amount if they have not paid in full. You can leave the fee blank and update it later.</p>
+<div style="display:flex;justify-content:flex-end;gap:9px;margin-top:18px">
+<button type="button" class="btn secondary" onclick="closeModal('memberModal')">Cancel</button>
+<button class="btn" id="saveMemberBtn" type="button" onclick="saveMember()">Save member</button>
+</div>
+</form>
+</div>
+</div>
+
+<div class="modalback" id="paymentModal">
+<div class="modal">
+<div class="modalhead"><h2>Record a payment</h2><button class="close" onclick="closeModal('paymentModal')">✕</button></div>
+<form onsubmit="savePayment(event)">
+<div class="formgrid">
+ <div class="formgroup full"><label>Member *</label><select class="field" id="pMember" required></select></div>
+ <div class="formgroup"><label>Amount (₹) *</label><input class="field" id="pAmount" type="number" min="1" required></div>
+ <div class="formgroup"><label>Payment date *</label><input class="field" id="pDate" type="date" required></div>
+ <div class="formgroup"><label>Payment mode</label><select class="field" id="pMode"><option>Cash</option><option>UPI</option><option>Bank transfer</option><option>Other</option></select></div>
+ <div class="formgroup"><label>Note</label><input class="field" id="pNote" placeholder="Monthly fee / renewal"></div>
+</div>
+<div style="display:flex;justify-content:flex-end;gap:9px;margin-top:18px">
+<button type="button" class="btn secondary" onclick="closeModal('paymentModal')">Cancel</button>
+<button class="btn">Save payment</button>
+</div>
+</form>
+</div>
+</div>
+<div id="toast" style="position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#c5f36b;color:#10150b;padding:12px 18px;border-radius:12px;font-weight:800;box-shadow:0 12px 40px #0008;z-index:20;display:none;max-width:calc(100% - 30px);text-align:center"></div>
+
+<script>
+const KEY='arnoldGymManagerV1';
+let db={members:[],attendance:[],payments:[]};
+
+try{
+ const stored=localStorage.getItem(KEY);
+ if(stored){
+  const parsed=JSON.parse(stored);
+  db={
+   members:Array.isArray(parsed.members)?parsed.members:[],
+   attendance:Array.isArray(parsed.attendance)?parsed.attendance:[],
+   payments:Array.isArray(parsed.payments)?parsed.payments:[]
+  };
+ }
+}catch(err){
+ console.warn('Gym Bro could not read saved browser data:',err);
+}
+
+let toastTimer;
+function toast(message,isError=false){
+ const el=document.getElementById('toast');
+ if(!el)return;
+ el.textContent=message;
+ el.style.background=isError?'#ff9ca1':'#c5f36b';
+ el.style.color='#10150b';
+ el.style.display='block';
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>el.style.display='none',3200);
+}
+
+const today=()=>localDate(new Date());
+
+function localDate(d){
+ return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+}
+
+function save(){
+ let stored=false;
+ try{
+  localStorage.setItem(KEY,JSON.stringify(db));
+  stored=true;
+ }catch(err){
+  console.warn('Gym Bro storage unavailable:',err);
+ }
+ const statusEl=document.getElementById('storageStatus');
+ if(statusEl)statusEl.textContent=stored?'Data saved on this device':'Session only — download backup';
+ renderAll();
+ if(!stored)toast('Member updated for this session, but browser storage is blocked. Download a backup.',true);
+}
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function money(n){return '₹'+Number(n||0).toLocaleString('en-IN')}
+function fmt(s){if(!s)return '—';return new Date(s+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}
+
+function addMonths(date,months){
+ let d=new Date(date+'T00:00:00');
+ let day=d.getDate();
+ d.setDate(1);
+ d.setMonth(d.getMonth()+Number(months));
+ let last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+ d.setDate(Math.min(day,last));
+ return localDate(d);
+}
+
+function expiry(m){return m.expiry||addMonths(m.join,m.duration||1)}
+function status(m){return expiry(m)>=today()?'Active':'Expired'}
+function paidFor(id){return db.payments.filter(p=>p.memberId===id).reduce((s,p)=>s+Number(p.amount),0)}
+function balance(m){return Math.max(0,Number(m.fee||0)-paidFor(m.id))}
+function monthKey(d=today()){return d.slice(0,7)}
+function visits(id,month=monthKey()){return db.attendance.filter(a=>a.memberId===id&&a.date.startsWith(month)).length}
+function lastVisit(id){return db.attendance.filter(a=>a.memberId===id).map(a=>a.date).sort().pop()||''}
+function daysBetween(a,b){return Math.floor((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000)}
+
+function alertKinds(m){
+ let out=[];
+ let left=daysBetween(today(),expiry(m));
+ if(left<0)out.push('expired');
+ else if(left<=7)out.push('expiring');
+ if(balance(m)>0)out.push('pending');
+ let last=lastVisit(m.id);
+ if((last&&daysBetween(last,today())>=7)||(!last&&daysBetween(m.join,today())>=7))out.push('inactive');
+ return out;
+}
+
+function renderAll(){
+ renderDashboard();
+ renderMembers();
+ renderAttendance();
+ renderFees();
+ renderAlerts();
+}
+
+function go(page){
+ document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===page));
+ document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));
+ const titles={dashboard:'Dashboard',members:'Members',attendance:'Attendance',fees:'Fees & Payments',alerts:'Alerts',reports:'Reports'};
+ document.getElementById('pageTitle').textContent=titles[page]||'Dashboard';
+ if(page==='alerts')renderAlerts();
+ if(page==='fees')renderFees();
+ window.scrollTo(0,0);
+}
+
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
+
+function renderDashboard(){
+ const ms=db.members,now=today(),mon=monthKey();
+ document.getElementById('totalMembers').textContent=ms.length;
+ document.getElementById('todayAttendance').textContent=db.attendance.filter(a=>a.date===now).length;
+ document.getElementById('monthCollection').textContent=money(db.payments.filter(p=>p.date.startsWith(mon)).reduce((s,p)=>s+Number(p.amount),0));
+ document.getElementById('pendingFees').textContent=money(ms.reduce((s,m)=>s+balance(m),0));
+
+ const exp=ms.filter(m=>alertKinds(m).includes('expiring')).length;
+ const pend=ms.filter(m=>alertKinds(m).includes('pending')).length;
+ const expired=ms.filter(m=>alertKinds(m).includes('expired')).length;
+ const inactive=ms.filter(m=>alertKinds(m).includes('inactive')).length;
+
+ [['expiringCount',exp],['pendingCount',pend],['expiredCount',expired],['inactiveCount',inactive]].forEach(([id,v])=>document.getElementById(id).textContent=v);
+
+ const morning=ms.filter(m=>m.shift==='Morning').length;
+ const evening=ms.filter(m=>m.shift==='Evening').length;
+ const total=Math.max(1,ms.length);
+
+ document.getElementById('morningCount').textContent=morning;
+ document.getElementById('eveningCount').textContent=evening;
+ document.getElementById('morningBar').style.width=(morning/total*100)+'%';
+ document.getElementById('eveningBar').style.width=(evening/total*100)+'%';
+}
+
+function renderMembers(){
+ const q=(document.getElementById('memberSearch')?.value||'').toLowerCase();
+ const sh=document.getElementById('shiftFilter')?.value||'';
+ const st=document.getElementById('statusFilter')?.value||'';
+
+ const arr=db.members.filter(m=>
+  (m.name+' '+(m.phone||'')).toLowerCase().includes(q)&&
+  (!sh||m.shift===sh)&&(!st||status(m)===st)
+ );
+
+ document.getElementById('memberTotalLabel').textContent=arr.length+' shown';
+
+ document.getElementById('membersBody').innerHTML=arr.length?arr.map(m=>`
+ <tr>
+  <td>
+   <div class="membertitle">
+    <div class="avatar">${esc(m.name[0]||'?')}</div>
+    <div><b>${esc(m.name)}</b><div class="muted" style="font-size:11px">${esc(m.phone||'No phone')}</div></div>
+   </div>
+  </td>
+  <td>${m.shift}</td>
+  <td>${money(m.fee)}</td>
+  <td>${fmt(expiry(m))}</td>
+  <td>${visits(m.id)} days</td>
+  <td>${money(balance(m))}</td>
+  <td><span class="pill ${status(m)==='Active'?'good':'bad'}">${status(m)}</span></td>
+  <td>
+   <button class="smallbtn" onclick="editMember('${m.id}')">Edit</button>
+   <button class="smallbtn" onclick="memberDetails('${m.id}')">Details</button>
+   <button class="smallbtn" onclick="deleteMember('${m.id}')">Delete</button>
+  </td>
+ </tr>`).join(''):'<tr><td colspan="8" class="empty">No members yet. Add your first member.</td></tr>';
+}
+
+function renderAttendance(){
+ const date=document.getElementById('attendanceDate').value||today();
+ const sh=document.getElementById('attendanceShift').value;
+ const q=document.getElementById('attendanceSearch').value.toLowerCase();
+
+ const arr=db.members.filter(m=>
+  (!sh||m.shift===sh)&&(m.name+' '+(m.phone||'')).toLowerCase().includes(q)
+ );
+
+ document.getElementById('attendanceBody').innerHTML=arr.length?arr.map(m=>{
+  const done=db.attendance.some(a=>a.memberId===m.id&&a.date===date);
+  return `<tr>
+   <td><b>${esc(m.name)}</b><div class="muted" style="font-size:11px">${esc(m.phone||'')}</div></td>
+   <td>${m.shift}</td>
+   <td>${visits(m.id,date.slice(0,7))} days</td>
+   <td><span class="pill ${done?'good':'warn'}">${done?'Present':'Not marked'}</span></td>
+   <td>
+    <button class="smallbtn" ${done?'disabled':''} onclick="markAttendance('${m.id}','${date}')">${done?'✓ Marked':'＋ Mark present'}</button>
+    ${done?`<button class="smallbtn" onclick="undoAttendance('${m.id}','${date}')">Undo</button>`:''}
+   </td>
+  </tr>`;
+ }).join(''):'<tr><td colspan="5" class="empty">No members match this filter.</td></tr>';
+}
+
+function markAttendance(id,date){
+ if(db.attendance.some(a=>a.memberId===id&&a.date===date))return;
+ db.attendance.push({id:uid(),memberId:id,date});
+ save();
+}
+
+function undoAttendance(id,date){
+ db.attendance=db.attendance.filter(a=>!(a.memberId===id&&a.date===date));
+ save();
+}
+
+function renderFees(){
+ const mon=monthKey();
+ const col=db.payments.filter(p=>p.date.startsWith(mon)).reduce((s,p)=>s+Number(p.amount),0);
+ const out=db.members.reduce((s,m)=>s+balance(m),0);
+ const due=db.members.filter(m=>balance(m)>0).length;
+
+ document.getElementById('feesCollected').textContent=money(col);
+ document.getElementById('feesOutstanding').textContent=money(out);
+ document.getElementById('feesDueCount').textContent=due;
+
+ const q=(document.getElementById('feesSearch')?.value||'').toLowerCase();
+ const f=document.getElementById('feesFilter')?.value||'';
+
+ const arr=db.members.filter(m=>
+  m.name.toLowerCase().includes(q)&&(!f||(f==='due'?balance(m)>0:balance(m)===0))
+ );
+
+ document.getElementById('feesBody').innerHTML=arr.length?arr.map(m=>{
+  const last=db.payments.filter(p=>p.memberId===m.id).sort((a,b)=>b.date.localeCompare(a.date))[0];
+  return `<tr>
+   <td><b>${esc(m.name)}</b></td>
+   <td>${money(m.fee)}</td>
+   <td>${money(paidFor(m.id))}</td>
+   <td><span class="pill ${balance(m)>0?'bad':'good'}">${money(balance(m))}</span></td>
+   <td>${last?fmt(last.date):'—'}</td>
+   <td><button class="smallbtn" onclick="openPayment('${m.id}')">＋ Payment</button></td>
+  </tr>`;
+ }).join(''):'<tr><td colspan="6" class="empty">No matching members.</td></tr>';
+
+ const pays=[...db.payments].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,100);
+ document.getElementById('paymentsBody').innerHTML=pays.length?pays.map(p=>`
+ <tr>
+  <td>${fmt(p.date)}</td>
+  <td>${esc(db.members.find(m=>m.id===p.memberId)?.name||'Deleted member')}</td>
+  <td>${money(p.amount)}</td>
+  <td>${esc(p.mode)}</td>
+  <td>${esc(p.note||'—')}</td>
+ </tr>`).join(''):'<tr><td colspan="5" class="empty">No payments recorded yet.</td></tr>';
+}
+
+function alertRows(){return db.members.flatMap(m=>alertKinds(m).map(k=>({m,k})))}
+
+function renderAlerts(){
+ const type=document.getElementById('alertType').value;
+ const q=document.getElementById('alertSearch').value.toLowerCase();
+
+ const rows=alertRows().filter(x=>
+  (type==='all'||x.k===type)&&(x.m.name+' '+(x.m.phone||'')).toLowerCase().includes(q)
+ );
+
+ const names={expiring:'Membership expiring soon',pending:'Fees pending',expired:'Membership expired',inactive:'Absent for 7+ days'};
+ document.getElementById('alertHeading').textContent=type==='all'?'Membership & attendance alerts':names[type];
+
+ document.getElementById('alertsBody').innerHTML=rows.length?rows.map(({m,k})=>{
+  const date=k==='inactive'?(lastVisit(m.id)||m.join):expiry(m);
+  const label=names[k]||k;
+  return `<tr>
+   <td><b>${esc(m.name)}</b><div class="muted" style="font-size:11px">${esc(m.phone||'No phone')}</div></td>
+   <td>${m.shift}</td>
+   <td><span class="pill ${k==='pending'||k==='expired'?'bad':k==='expiring'?'warn':' ' }">${label}</span></td>
+   <td>${fmt(date)}</td>
+   <td>${money(balance(m))}</td>
+   <td>${m.phone?`<a style="color:var(--lime)" href="https://wa.me/91${m.phone.replace(/\D/g,'')}" target="_blank">WhatsApp ↗</a>`:'—'}</td>
+  </tr>`;
+ }).join(''):'<tr><td colspan="6" class="empty">No members in this alert category.</td></tr>';
+}
+
+function showAlert(type){
+ go('alerts');
+ document.getElementById('alertType').value=type;
+ renderAlerts();
+}
+
+let paymentAmountWasEdited=false;
+
+function openMember(m=null){
+ const form=document.getElementById('memberForm');
+ form.reset();
+
+ const isEdit=!!m;
+ document.getElementById('editId').value=m?.id||'';
+ document.getElementById('memberModalTitle').textContent=isEdit?'Edit member':'Add new member';
+ document.getElementById('mName').value=m?.name||'';
+ document.getElementById('mPhone').value=m?.phone||'';
+ document.getElementById('mShift').value=m?.shift||'Morning';
+ document.getElementById('mFee').value=m?.fee??'';
+ document.getElementById('mJoin').value=m?.join||today();
+ document.getElementById('mDuration').value=m?.duration||1;
+ document.getElementById('mPaid').value='';
+
+ document.getElementById('initialPaymentGroup').style.display=isEdit?'none':'flex';
+ document.getElementById('paymentModeGroup').style.display=isEdit?'none':'flex';
+
+ document.getElementById('memberFormHint').textContent=isEdit
+  ?'To record a new fee payment for this member, use Fees & Payments → Record Payment.'
+  :'Enter this member’s monthly fee. Amount received today is auto-filled to match; change it to 0 or a partial amount if they have not paid in full. You can leave the fee blank and update it later.';
+
+ paymentAmountWasEdited=false;
+ document.getElementById('memberModal').classList.add('show');
+}
+
+function editMember(id){openMember(db.members.find(m=>m.id===id))}
+
+let memberSaveBusy=false;
+
+function saveMember(e){
+ if(e && typeof e.preventDefault==='function')e.preventDefault();
+ if(memberSaveBusy)return;
+
+ const saveBtn=document.getElementById('saveMemberBtn');
+ memberSaveBusy=true;
+
+ if(saveBtn){
+  saveBtn.disabled=true;
+  saveBtn.textContent='Saving…';
+ }
+
+ try{
+  const id=document.getElementById('editId').value;
+  const old=id?db.members.find(m=>m.id===id):null;
+  const join=document.getElementById('mJoin').value||today();
+  const duration=Number(document.getElementById('mDuration').value||1);
+  const name=document.getElementById('mName').value.trim();
+  const phone=document.getElementById('mPhone').value.trim();
+  const feeRaw=document.getElementById('mFee').value.trim();
+  const paidRaw=document.getElementById('mPaid').value.trim();
+  const fee=feeRaw===''?0:Number(feeRaw);
+  const paid=paidRaw===''?0:Number(paidRaw);
+  const shift=document.getElementById('mShift').value||'Morning';
+
+  if(!name){
+   toast('Member name is required. Please enter the name.',true);
+   document.getElementById('mName').focus();
+   return;
+  }
+
+  if(!Number.isFinite(duration)||duration<1){
+   toast('Please select a valid membership duration.',true);
+   return;
+  }
+
+  if(!Number.isFinite(fee)||fee<0||!Number.isFinite(paid)||paid<0){
+   toast('Fee and received amount must be valid numbers (0 or more).',true);
+   return;
+  }
+
+  if(!old&&paid>fee&&fee>0){
+   if(!confirm('Amount received is greater than the monthly fee. Save this payment anyway?'))return;
+  }
+
+  const member={
+   id:id||uid(),
+   name,
+   phone,
+   shift,
+   fee,
+   join,
+   duration,
+   expiry:addMonths(join,duration)
+  };
+
+  if(old){
+   Object.assign(old,member);
+  }else{
+   db.members.push(member);
+   if(paid>0){
+    db.payments.push({
+     id:uid(),
+     memberId:member.id,
+     amount:paid,
+     date:today(),
+     mode:document.getElementById('mMode').value,
+     note:'Initial payment'
+    });
+   }
+  }
+
+  closeModal('memberModal');
+  save();
+  toast(old?'Member details updated successfully.':'Member added successfully.');
+ }catch(err){
+  console.error('Could not save member:',err);
+  toast('Save failed: '+(err&&err.message?err.message:'Please try again.'),true);
+ }finally{
+  memberSaveBusy=false;
+  if(saveBtn){
+   saveBtn.disabled=false;
+   saveBtn.textContent='Save member';
+  }
+ }
+}
+
+function deleteMember(id){
+ const m=db.members.find(x=>x.id===id);
+ if(!m)return;
+ if(!confirm(`Delete ${m.name} and their attendance/payment history?`))return;
+ db.members=db.members.filter(x=>x.id!==id);
+ db.attendance=db.attendance.filter(x=>x.memberId!==id);
+ db.payments=db.payments.filter(x=>x.memberId!==id);
+ save();
+}
+
+function memberDetails(id){
+ const m=db.members.find(x=>x.id===id);
+ if(!m)return;
+ const history=db.payments.filter(p=>p.memberId===id).sort((a,b)=>b.date.localeCompare(a.date));
+ alert(`${m.name}\nPhone: ${m.phone||'—'}\nShift: ${m.shift}\nJoined: ${fmt(m.join)}\nExpiry: ${fmt(expiry(m))}\nStatus: ${status(m)}\nAttendance this month: ${visits(id)} days\nLast attendance: ${fmt(lastVisit(id))}\nMonthly fee: ${money(m.fee)}\nTotal paid: ${money(paidFor(id))}\nPending balance: ${money(balance(m))}\nPayments: ${history.length}`);
+}
+
+function openPayment(id=''){
+ const sel=document.getElementById('pMember');
+ sel.innerHTML=db.members.map(m=>`<option value="${m.id}">${esc(m.name)} — ${m.shift}</option>`).join('');
+ if(id)sel.value=id;
+ document.getElementById('pAmount').value=id?balance(db.members.find(m=>m.id===id))||'':'';
+ document.getElementById('pDate').value=today();
+ document.getElementById('pNote').value='Monthly fee';
+ document.getElementById('paymentModal').classList.add('show');
+}
+
+function savePayment(e){
+ e.preventDefault();
+ const memberId=document.getElementById('pMember').value;
+ if(!memberId){
+  toast('Please add a member first.',true);
+  return;
+ }
+ const amount=Number(document.getElementById('pAmount').value);
+ if(!Number.isFinite(amount)||amount<=0){
+  toast('Enter a valid payment amount.',true);
+  return;
+ }
+ db.payments.push({
+  id:uid(),
+  memberId,
+  amount,
+  date:document.getElementById('pDate').value||today(),
+  mode:document.getElementById('pMode').value,
+  note:document.getElementById('pNote').value
+ });
+ closeModal('paymentModal');
+ save();
+ toast('Payment recorded successfully.');
+}
+
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+
+function esc(s){
+ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function csv(rows,name){
+ const content=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob(['\ufeff'+content],{type:'text/csv;charset=utf-8;'}));
+ a.download=name;
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
+
+function exportPayments(){
+ csv([['Date','Member','Amount','Mode','Note'],...db.payments.map(p=>[
+  p.date,db.members.find(m=>m.id===p.memberId)?.name||'Deleted member',p.amount,p.mode,p.note
+ ])],'gym-bro-payments.csv');
+}
+
+function exportAttendance(){
+ const mon=document.getElementById('reportMonth').value||monthKey();
+ csv([['Date','Member','Shift'],...db.attendance.filter(a=>a.date.startsWith(mon)).map(a=>{
+  const m=db.members.find(x=>x.id===a.memberId);
+  return[a.date,m?.name||'Deleted member',m?.shift||''];
+ })],'gym-bro-attendance-'+mon+'.csv');
+}
+
+function exportBackup(){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));
+ a.download='gym-bro-backup-'+today()+'.json';
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
+
+function restoreBackup(e){
+ const file=e.target.files[0];
+ if(!file)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const data=JSON.parse(r.result);
+   if(!Array.isArray(data.members)||!Array.isArray(data.attendance)||!Array.isArray(data.payments))throw Error();
+   if(confirm('Restore this backup? Current Gym Bro data will be replaced.')){
+    db=data;
+    save();
+    alert('Backup restored successfully.');
+   }
+  }catch{
+   alert('This backup file is invalid.');
+  }
+  e.target.value='';
+ };
+ r.readAsText(file);
+}
+
+window.addEventListener('error',e=>{
+ console.error(e.error||e.message);
+ toast('App error: '+(e.message||'Please reload the app.'),true);
+});
+
+document.getElementById('mFee').addEventListener('input',()=>{
+ if(!document.getElementById('editId').value&&!paymentAmountWasEdited){
+  document.getElementById('mPaid').value=document.getElementById('mFee').value;
+ }
+});
+
+document.getElementById('mPaid').addEventListener('input',()=>{
+ paymentAmountWasEdited=true;
+});
+
+document.getElementById('memberForm').addEventListener('submit',saveMember);
+
+document.getElementById('todayText').textContent=new Date().toLocaleDateString('en-IN',{
+ weekday:'long',day:'numeric',month:'long',year:'numeric'
+});
+
+document.getElementById('attendanceDate').value=today();
+document.getElementById('reportMonth').value=monthKey();
+renderAll();
+</script>
+</body>
+</html>
